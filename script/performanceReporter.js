@@ -42,10 +42,8 @@ async function getMongoExplain( mongoQuery, mongoUri = MONGO_URI, dockerContaine
 function isUsingIndex(plan) {
   if (!plan) return false;
   
-  // Direct index scan
   if (plan.stage === 'IXSCAN') return true;
   
-  // Check nested stages
   if (plan.inputStage) return isUsingIndex(plan.inputStage);
   
   // Check parallel stages
@@ -61,9 +59,9 @@ function isUsingIndex(plan) {
   return false;
 }
 
-// Detect if a field is used in a query operation that would benefit from an index
+
 function isFieldUsedInQuery(field, commandMongosh) {
-  // Check for basic field usage
+
   if (!commandMongosh.includes(field)) return false;
   
   // Check for field usage in specific query operations
@@ -79,7 +77,6 @@ function isFieldUsedInQuery(field, commandMongosh) {
   return queryPatterns.some(pattern => commandMongosh.includes(pattern));
 }
 
-// Enhanced query analysis
 async function analyzeQuery(commandMongosh) {
   const explain = await getMongoExplain(commandMongosh);
   if (!explain) {
@@ -98,10 +95,10 @@ async function analyzeQuery(commandMongosh) {
 
   const issues = [];
 
-  // Enhanced index usage analysis
+
   recommendedIndexes.forEach(field => {
     if (isFieldUsedInQuery(field, commandMongosh) && !isUsingIndex(planner)) {
-      // Determine the severity based on query type
+
       let severity = "medium";
       let problemType = "Filtering";
       
@@ -163,7 +160,7 @@ function generateReport({ commandMongosh, executionTime, documentsReturned, docu
   report += `- 🛠️ Execution stage: ${chalk.cyan(stage)}\n`;
 
   if (issues.length > 0) {
-    // Group issues by severity for better visual organization
+
     const criticalIssues = issues.filter(i => i.severity === "critical");
     const highIssues = issues.filter(i => i.severity === "high");
     const mediumIssues = issues.filter(i => i.severity === "medium");
